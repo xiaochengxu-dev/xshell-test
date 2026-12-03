@@ -326,6 +326,25 @@
     Promise.resolve().then(fn).catch(function (err) { log('失败：' + errText(err)); })
       .then(function () { btn.disabled = false; });
   });
+
+  // 线上是静态站：/dl/* 与 127.0.0.1 主机批准只在本地服务下有意义。置灰而不是让人点了 404。
+  var LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (!LOCAL) {
+    var DL_ACTS = ['audio', 'redirect', 'noext', 'pdf', 'png', 'masked', 'short', 'huge',
+      'zip', 'evil', 'slow', 'page', 'bin', 'danger', 'svg', 'big', 'pause', 'resume',
+      'norange-pause', 'norange-resume', 'echo', 'host'];
+    document.querySelectorAll('button[data-act]').forEach(function (b) {
+      if (DL_ACTS.indexOf(b.getAttribute('data-act')) >= 0) {
+        b.disabled = true;
+        b.title = '线上没有 /dl/* 路由；本地跑 tools/serve-dl.py 8788 后再点';
+      }
+    });
+    var note = document.createElement('div');
+    note.className = 'muted';
+    note.textContent = '当前是线上静态站：依赖 /dl/* 与本地主机的按钮已置灰。' +
+      '要跑完整下载反例：python tools/serve-dl.py 8788，再从 http://127.0.0.1:8788/ 打开。';
+    document.body.insertBefore(note, document.body.children[1] || null);
+  }
 })();
 </script>
 </body>

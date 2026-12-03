@@ -113,7 +113,9 @@ def main() -> int:
                 bad("manifest 缺 192x192 / 512x512 图标（PWA 安装ability）")
             if not any("maskable" in str(i.get("purpose", "")) for i in icons):
                 bad("manifest 没有 maskable 图标（Android 圆形遮罩会裁掉内容）")
-            ok("manifest 结构正确（同源 start_url / 权限白名单 / 图标 192+512+maskable）")
+            if not all("?v=" in str(i.get("src", "")) for i in icons):
+                bad("manifest 图标 URL 应带 ?v=（换图标时递增，壳才会当成 manifest 变更）")
+            ok("manifest 结构正确（同源 start_url / 权限白名单 / 图标 192+512+maskable / ?v=）")
 
     # 3. Service Worker 必须留 VERSION 占位，发布流水线才能换缓存名；
     #    并且 build.json 必须绕过缓存，否则「自动换代」永远读不到新版本。

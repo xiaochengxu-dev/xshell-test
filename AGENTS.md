@@ -55,8 +55,9 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 - `build-id` 由流水线注入（`build.json` + `meta[name=build-id]` + `sw.js` 的 VERSION），
   本地预览停在 `dev`；页面上的 `site/app.js` 轮询 `build.json`，发现换代就自动刷新
   （`sw.js` 必须让 `build.json` 绕过缓存，否则永远读不到新版本）。
-- **换图标要卸载重装**：壳的「检查更新」只更新 manifest/权限，不会刷新已存的
-  `apps/<app_id>/icon.*`（`core.rs::update_manifest` 不碰 `icon_path`）。所以图标改了，
-  老安装还是旧图标；想看到新图标只能卸载后重装。
+- **换图标靠 manifest 变更触发**：2026-12-03 起壳在 `update_manifest` 里会重新落
+  `apps/<app_id>/icon.*`（旧扩展名会删掉），所以换图标**不用卸载重装**——但要同时改
+  `icons[].src`（例如把 `?v=1` 递增成 `?v=2`），否则 manifest 没变、壳不会触发更新流程。
 - 图标与产品页同源（`xshell-web/assets/xshell-*.png`，`>_` 蓝底）。改图标时 192 / 512 /
-  maskable-512 / SVG 四件一起换，manifest 的 `sizes` 与 `purpose` 也要对得上。
+  maskable-512 / SVG 四件一起换，manifest 的 `sizes` 与 `purpose` 也要对得上，并把图标 URL 的
+  `?v=` 递增。

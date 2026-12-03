@@ -7,10 +7,13 @@ const CACHE = 'xshell-test-' + VERSION;
 const ASSETS = [
   './',
   './index.html',
+  './app.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
+  './icon-256.png',
   './icon-512.png',
+  './icon-maskable-512.png',
   './v02.html',
   './v02-overlay.html',
   './v03.html'
