@@ -74,9 +74,18 @@
     }
   } catch (e) {}
 
+  // 有 <span data-build-id> 的页面把当前构建号显示出来（验收时一眼确认换代成功）。
+  function showBuild() {
+    var el = document.querySelector('[data-build-id]');
+    if (!el) return;
+    el.textContent = 'build ' + (CURRENT || 'dev');
+    el.title = 'build.json 与本页 meta 不一致时会自动换代';
+  }
+
   window.addEventListener('load', function () {
     if (started) return;
     started = true;
+    showBuild();
     register();
     setTimeout(poll, 800);
   });
