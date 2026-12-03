@@ -16,7 +16,8 @@ const ASSETS = [
   './icon-maskable-512.png',
   './v02.html',
   './v02-overlay.html',
-  './v03.html'
+  './v03.html',
+  './v05.html'
 ];
 
 self.addEventListener('install', (e) => {

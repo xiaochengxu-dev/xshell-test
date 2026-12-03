@@ -20,6 +20,7 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 | `site/index.html` | v0.1 基础探针（sys / fs / 通知 / 反例） |
 | `site/v02.html`、`site/v02-overlay.html` | v0.2 探针（外部目录 / 定点读 / 媒体协议 / 浮层 / 快捷键） |
 | `site/v03.html` | v0.3 下载探针；`/dl/*` 反例需本地 `tools/serve-dl.py`，线上只能看 |
+| `site/v05.html` | v0.5 本机服务探针（`svc.list` / 声明式 `install`/`start` 的拒绝语义；完整链路在网盘 + verification §16） |
 | `site/evil.html`、`site/frame-probe.html` | 反例页：在**另一个 origin** 验证跨源导航与 iframe 隔离 |
 | `site/app.js` | SW 注册 + build-id 自动换代（读 `build.json`，不一致就 `?v=<build>` 换代） |
 | `site/sw.js` | cache-first；`VERSION` 由流水线注入；`build.json` 永远走网络 |

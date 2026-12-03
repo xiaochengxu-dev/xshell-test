@@ -47,6 +47,7 @@ REQUIRED = [
     "v02.html",
     "v02-overlay.html",
     "v03.html",
+    "v05.html",
     "404.html",
 ]
 
