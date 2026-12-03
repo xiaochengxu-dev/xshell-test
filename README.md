@@ -33,7 +33,8 @@ python tools/serve-dl.py 8788                                          # v0.3 /d
   永远走网络；
 - `app.js`（全站共用）：注册 SW + 轮询 `build.json`，与页面 `meta[name=build-id]` 不一致时
   带 `?v=<build>` 换代（绕开旧 SW 的 cache-first），地址栏随后还原；
-- 预压缩：流水线跑 `precompress.py` 生成 `.gz`（brotli 需要 mf01 上有 `brotli` 命令才会生成 `.br`）。
+- 预压缩：流水线跑 `precompress.py`，同时生成 `.gz` 与 `.br`（mf01 上装了 `brotli` 1.1.0）；
+  nginx 的 `gzip_static` / `brotli_static` 直接命中，不再占 CPU 压缩。
 
 预览站点与线上是同一份 `site/`，只是 origin 带端口；**验收请用线上地址**。
 
