@@ -25,6 +25,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1   # http://1
 python tools/serve-dl.py 8788                                          # v0.3 /dl/* 反例
 ```
 
+## PWA / 静态 / 缓存
+
+- manifest：`id`、`lang`、`scope`、同源相对 `start_url`、192/256/512 PNG + maskable-512 + SVG，
+  `display: standalone`；
+- `sw.js`：cache-first 预缓存页面与图标，`VERSION` 由流水线注入并参与缓存名；`build.json` 例外，
+  永远走网络；
+- `app.js`（全站共用）：注册 SW + 轮询 `build.json`，与页面 `meta[name=build-id]` 不一致时
+  带 `?v=<build>` 换代（绕开旧 SW 的 cache-first），地址栏随后还原；
+- 预压缩：流水线跑 `precompress.py` 生成 `.gz`（brotli 需要 mf01 上有 `brotli` 命令才会生成 `.br`）。
+
 预览站点与线上是同一份 `site/`，只是 origin 带端口；**验收请用线上地址**。
 
 ## 目录

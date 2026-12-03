@@ -21,6 +21,9 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 | `site/v02.html`、`site/v02-overlay.html` | v0.2 探针（外部目录 / 定点读 / 媒体协议 / 浮层 / 快捷键） |
 | `site/v03.html` | v0.3 下载探针；`/dl/*` 反例需本地 `tools/serve-dl.py`，线上只能看 |
 | `site/evil.html`、`site/frame-probe.html` | 反例页：在**另一个 origin** 验证跨源导航与 iframe 隔离 |
+| `site/app.js` | SW 注册 + build-id 自动换代（读 `build.json`，不一致就 `?v=<build>` 换代） |
+| `site/sw.js` | cache-first；`VERSION` 由流水线注入；`build.json` 永远走网络 |
+| `site/icon-*.png`、`icon.svg` | 官方 `>_` 图标（192 / 256 / 512 / maskable-512 / SVG） |
 | `tools/serve.ps1` | 本地预览 `http://127.0.0.1:8789/`（只用于改页面时看一眼） |
 | `tools/serve-dl.py` | v0.3 下载测试服务，`/dl/*` 造畸形响应；**只在本机跑，不部署** |
 | `tools/check.py` | 门禁（见上） |
@@ -50,4 +53,10 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 - **反例页不是恶意页面**：`evil.html` 只有「用当前 token 调桥、预期 EPERM」这一件事；
   它被公开是为了让跨源测试自洽，别在里面加别的。
 - `build-id` 由流水线注入（`build.json` + `meta[name=build-id]` + `sw.js` 的 VERSION），
-  本地预览停在 `dev`。
+  本地预览停在 `dev`；页面上的 `site/app.js` 轮询 `build.json`，发现换代就自动刷新
+  （`sw.js` 必须让 `build.json` 绕过缓存，否则永远读不到新版本）。
+- **换图标要卸载重装**：壳的「检查更新」只更新 manifest/权限，不会刷新已存的
+  `apps/<app_id>/icon.*`（`core.rs::update_manifest` 不碰 `icon_path`）。所以图标改了，
+  老安装还是旧图标；想看到新图标只能卸载后重装。
+- 图标与产品页同源（`xshell-web/assets/xshell-*.png`，`>_` 蓝底）。改图标时 192 / 512 /
+  maskable-512 / SVG 四件一起换，manifest 的 `sizes` 与 `purpose` 也要对得上。

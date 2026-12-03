@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="./app.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XShell 测试台</title>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -333,12 +334,7 @@
     });
   });
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js')
-      .then(function () { line('l-dim', 'Service Worker 已注册'); })
-      .catch(function (e) { line('l-err', 'Service Worker 注册失败：' + e); });
-  }
-
+  // Service Worker 注册与 build-id 自动换代在 ./app.js（所有页面共用），这里只写日志。
   line('l-dim', '就绪。origin = ' + location.origin);
 })();
 </script>

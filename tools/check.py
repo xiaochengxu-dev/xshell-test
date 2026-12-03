@@ -36,7 +36,12 @@ REQUIRED = [
     "index.html",
     "manifest.webmanifest",
     "sw.js",
+    "app.js",
     "icon.svg",
+    "icon-192.png",
+    "icon-256.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
     "evil.html",
     "frame-probe.html",
     "v02.html",
@@ -103,16 +108,42 @@ def main() -> int:
             icons = mf.get("icons") or []
             if not icons:
                 bad("manifest 没有 icons")
-            ok("manifest 结构正确（同源 start_url / 权限白名单 / 图标）")
+            sizes = {str(i.get("sizes", "")) for i in icons}
+            if "192x192" not in sizes or "512x512" not in sizes:
+                bad("manifest 缺 192x192 / 512x512 图标（PWA 安装ability）")
+            if not any("maskable" in str(i.get("purpose", "")) for i in icons):
+                bad("manifest 没有 maskable 图标（Android 圆形遮罩会裁掉内容）")
+            ok("manifest 结构正确（同源 start_url / 权限白名单 / 图标 192+512+maskable）")
 
-    # 3. Service Worker 必须留 VERSION 占位，发布流水线才能换缓存名
+    # 3. Service Worker 必须留 VERSION 占位，发布流水线才能换缓存名；
+    #    并且 build.json 必须绕过缓存，否则「自动换代」永远读不到新版本。
     sw = SITE / "sw.js"
     if sw.is_file():
         text = sw.read_text(encoding="utf-8")
         if not re.search(r'^const VERSION = "[^"]*";$', text, re.M):
             bad('site/sw.js 缺 `const VERSION = "...";`（发布后不会换缓存）')
+        if "build.json" not in text:
+            bad("site/sw.js 没有对 build.json 例外处理（SW 会把版本探针也缓存住）")
         else:
-            ok("sw.js 有 VERSION 占位")
+            ok("sw.js 有 VERSION 占位，且 build.json 绕过缓存")
+
+    # 3b. 所有页面都要加载 app.js（SW 注册 + build-id 自动换代只在一处）
+    no_app = [
+        f.name
+        for f in SITE.glob("*.html")
+        if 'src="./app.js"' not in f.read_text(encoding="utf-8")
+    ]
+    if no_app:
+        bad(f"这些页面没引 app.js（不会自动刷新）：{', '.join(no_app)}")
+    else:
+        ok("全部页面都加载 app.js")
+
+    # 3c. 自动换代的两个前提：页面有 meta build-id，app.js 读 build.json
+    app = (SITE / "app.js").read_text(encoding="utf-8")
+    if "build.json" not in app or "build-id" not in app:
+        bad("app.js 没有同时使用 build-id meta 与 build.json（自动刷新不成立）")
+    else:
+        ok("app.js 的自动刷新链路完整（meta build-id 与 build.json 都用到）")
 
     # 4. 零外链：页面只能引用本站相对资源
     ext_re = re.compile(r'(?:src|href)\s*=\s*["\'](https?://[^"\']+)', re.I)
