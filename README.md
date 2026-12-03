@@ -8,6 +8,9 @@ XShell 桌面端的验收夹具：一个装进壳里、逐项点按钮的 PWA。
 - 装法：XShell 面板 → 安装应用 → 填注册 origin → 批准 manifest 声明的权限
 - 验收清单：[XShell/docs/verification.md](https://github.com/xiaochengxu-dev/XShell/blob/main/docs/verification.md)
 
+> 它**不在应用中心上架**：`www.xiaochengxu.dev/#apps` 只列面向用户的产品，验收夹具走文档入口
+> （原因见 `AGENTS.md` 与私有仓 `ops/decisions/0003-test-bench-not-in-app-catalog.md`）。
+
 ## 为什么是独立仓库
 
 以前它是 `XShell` 仓里的 `test-pwa/`，靠 `python -m http.server 8787` 在本机跑。问题有三：

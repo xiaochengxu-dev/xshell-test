@@ -61,3 +61,9 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 - 图标与产品页同源（`xshell-web/assets/xshell-*.png`，`>_` 蓝底）。改图标时 192 / 512 /
   maskable-512 / SVG 四件一起换，manifest 的 `sizes` 与 `purpose` 也要对得上，并把图标 URL 的
   `?v=` 递增。
+- **不上应用中心**：`www` 的 `#apps` 只列面向用户的产品，验收夹具不进 `catalog.json`
+  （从目录装一个申请 `fs.dir.external` / `win.overlay` 的测试页会误导用户）。依据与推翻条件见
+  私有仓 `ops/decisions/0003-test-bench-not-in-app-catalog.md`；要曝光只加页脚开发者链接。
+- **流水线会硬断言**：两个 origin 200、manifest `application/manifest+json`、图标 200 + `image/png`、
+  `/` 必须 `Content-Encoding: br`。**mf01 缺 `brotli` 时发布会直接失败**（刻意不静默退回 gzip），
+  依赖记录在私有仓 `ops/servers/README.md`。
