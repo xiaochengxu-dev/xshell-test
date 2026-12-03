@@ -1,0 +1,53 @@
+# AGENTS.md · XShell 测试台（xshell-test）
+
+> 打开本仓先读这一页。**公开仓库**：`git push main` = 发布到 <https://xshell-test.xiaochengxu.dev/>。
+> 它是 XShell 的**验收夹具**，不是产品：装进壳里点按钮，验证桥能力、权限门禁和反例。
+
+## 提交前跑什么
+
+```powershell
+python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没有 node）
+```
+
+它检查：必需页面、manifest 同源 / 权限白名单、SW 的 VERSION 占位、零外链、
+跨源反例主机名还在、没有旧夹具（`test-pwa` / `127.0.0.1:8787`）残留。
+
+## 这里有什么
+
+| 路径 | 作用 |
+|---|---|
+| `site/` | **唯一被部署的目录**；流水线只 rsync 它 |
+| `site/index.html` | v0.1 基础探针（sys / fs / 通知 / 反例） |
+| `site/v02.html`、`site/v02-overlay.html` | v0.2 探针（外部目录 / 定点读 / 媒体协议 / 浮层 / 快捷键） |
+| `site/v03.html` | v0.3 下载探针；`/dl/*` 反例需本地 `tools/serve-dl.py`，线上只能看 |
+| `site/evil.html`、`site/frame-probe.html` | 反例页：在**另一个 origin** 验证跨源导航与 iframe 隔离 |
+| `tools/serve.ps1` | 本地预览 `http://127.0.0.1:8789/`（只用于改页面时看一眼） |
+| `tools/serve-dl.py` | v0.3 下载测试服务，`/dl/*` 造畸形响应；**只在本机跑，不部署** |
+| `tools/check.py` | 门禁（见上） |
+
+线上用**两个一级子域**指向同一份产物：
+
+- `xshell-test.xiaochengxu.dev`（注册 origin）
+- `xshell-test-evil.xiaochengxu.dev`（反例 origin）
+
+跨源是测试语义的一部分，不是笔误；两个名字写在 `site/index.html` 的 `OTHER_HOSTS` 里。
+
+## 验收怎么跑
+
+1. 本地预览：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1`
+2. 真壳验收：XShell 面板 → 安装应用 → `https://xshell-test.xiaochengxu.dev/` →
+   批准 manifest 里的权限 → 逐项点按钮。逐条预期见 XShell 仓的
+   [`docs/verification.md`](https://github.com/xiaochengxu-dev/XShell/blob/main/docs/verification.md)。
+3. v0.3 下载反例：`python tools/serve-dl.py 8788`，从 `http://127.0.0.1:8788/` 安装后再点。
+
+## 坑
+
+- **公开站点，别放任何凭据**；页面只调壳的公开能力，不需要登录。
+- **不要让端口进身份**：线上没有端口。本地预览的 8789 只是预览，换端口就是另一个 app
+  （`app_id = hash(origin + manifest.id)`），要重新安装、重批权限。
+- **改了 `site/` 里的页面就同时改 `sw.js` 的 VERSION**（或靠流水线注入）——SW 是 cache-first，
+  不换缓存名时已安装的测试台会一直吃旧页。
+- **反例页不是恶意页面**：`evil.html` 只有「用当前 token 调桥、预期 EPERM」这一件事；
+  它被公开是为了让跨源测试自洽，别在里面加别的。
+- `build-id` 由流水线注入（`build.json` + `meta[name=build-id]` + `sw.js` 的 VERSION），
+  本地预览停在 `dev`。

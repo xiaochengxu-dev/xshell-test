@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>iframe 注入探针</title>
+</head>
+<body>
+<p>iframe 注入探针：本页在<b>另一个 origin</b>，用 postMessage 把「是否拿到桥」回传给主框架。</p>
+<script>
+  var probe = {
+    hasBridge: typeof window.__XSHELL__ !== 'undefined' && !!window.__XSHELL__,
+    isTop: (function () { try { return window.top === window.self; } catch (e) { return 'unknown'; } })()
+  };
+  window.__XSHELL_PROBE__ = probe;
+  // 跨源时父页读不到本页变量，只能靠消息；父页按 ev.source 校验来源。
+  if (window.parent !== window) {
+    window.parent.postMessage({ xshellProbe: true, hasBridge: probe.hasBridge, isTop: probe.isTop }, '*');
+  }
+</script>
+</body>
+</html>

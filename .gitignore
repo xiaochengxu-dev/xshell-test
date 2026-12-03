@@ -1,0 +1,6 @@
+# 流水线产物 / 本地缓存
+*.gz
+*.br
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,31 @@
+{
+  "name": "XShell 测试台",
+  "short_name": "测试台",
+  "id": "com.example.xshell-test-console",
+  "description": "XShell 桥能力与权限门禁的验收测试台（含反例）。公开部署，仅用于验收；不要在里放任何凭据。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#2f6fed",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "x_shell": {
+    "min_shell_version": "0.1",
+    "permissions": [
+      "fs.dir.request",
+      "fs.dir.external",
+      "win.overlay",
+      "hotkey.global",
+      "notify",
+      "net.fetch",
+      "net.download"
+    ]
+  }
+}
