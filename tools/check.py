@@ -42,6 +42,7 @@ REQUIRED = [
     "v02.html",
     "v02-overlay.html",
     "v03.html",
+    "404.html",
 ]
 
 problems: list[str] = []
