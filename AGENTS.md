@@ -59,9 +59,10 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 - **换图标靠 manifest 变更触发**：2026-12-03 起壳在 `update_manifest` 里会重新落
   `apps/<app_id>/icon.*`（旧扩展名会删掉），所以换图标**不用卸载重装**——但要同时改
   `icons[].src`（例如把 `?v=1` 递增成 `?v=2`），否则 manifest 没变、壳不会触发更新流程。
-- 图标与产品页同源（`xshell-web/assets/xshell-*.png`，`>_` 蓝底）。改图标时 192 / 512 /
-  maskable-512 / SVG 四件一起换，manifest 的 `sizes` 与 `purpose` 也要对得上，并把图标 URL 的
-  `?v=` 递增。
+- 图标与产品页同源（`xshell-web/assets/xshell-*.png`，`>_` 品牌橙底），源头是 XShell 仓的
+  `src/icon.rs`（`cargo run --example gen_icon` 出 ico / PNG / SVG，再拷过来）。**不要手画 `icon.svg`**——
+  它就是在这里被手抄出第二份、和壳的图标几何漂移过一次。改图标时 192 / 256 / 512 / maskable-512 / SVG
+  五件一起换，manifest 的 `sizes` 与 `purpose` 要对得上，并把图标 URL 的 `?v=` 递增。
 - **不上应用中心**：`www` 的 `#apps` 只列面向用户的产品，验收夹具不进 `catalog.json`
   （从目录装一个申请 `fs.dir.external` / `win.overlay` 的测试页会误导用户）。依据与推翻条件见
   私有仓 `ops/decisions/0003-test-bench-not-in-app-catalog.md`；要曝光只加页脚开发者链接。

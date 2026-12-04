@@ -10,16 +10,16 @@
   "background_color": "#0f1115",
   "theme_color": "#2f6fed",
   "icons": [
-    { "src": "./icon-192.png?v=1", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-256.png?v=1", "sizes": "256x256", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-maskable-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon.svg?v=1", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "./icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-256.png?v=2", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "v0.2 探针", "url": "./v02.html", "icons": [{ "src": "./icon-192.png?v=1", "sizes": "192x192" }] },
-    { "name": "v0.3 下载探针", "url": "./v03.html", "icons": [{ "src": "./icon-192.png?v=1", "sizes": "192x192" }] },
-    { "name": "v0.5 本机服务探针", "url": "./v05.html", "icons": [{ "src": "./icon-192.png?v=1", "sizes": "192x192" }] }
+    { "name": "v0.2 探针", "url": "./v02.html", "icons": [{ "src": "./icon-192.png?v=2", "sizes": "192x192" }] },
+    { "name": "v0.3 下载探针", "url": "./v03.html", "icons": [{ "src": "./icon-192.png?v=2", "sizes": "192x192" }] },
+    { "name": "v0.5 本机服务探针", "url": "./v05.html", "icons": [{ "src": "./icon-192.png?v=2", "sizes": "192x192" }] }
   ],
   "x_shell": {
     "min_shell_version": "0.1",
