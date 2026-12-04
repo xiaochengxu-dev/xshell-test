@@ -1,7 +1,7 @@
 # XShell 测试台
 
-XShell 桌面端的验收夹具：一个装进壳里、逐项点按钮的 PWA。它只做一件事——把
-「桥能力 / 权限门禁 / 反例」变成可观察的预期，**不是给普通用户用的应用**。
+XShell 桌面端的验收夹具：一个装进壳里、逐项运行的 PWA。它只做一件事——把
+「桥能力 / 权限门禁 / 反例」变成可观察、可判定的预期，**不是给普通用户用的应用**。
 
 - 线上（注册 origin）：<https://xshell-test.xiaochengxu.dev/>
 - 线上（反例 origin）：<https://xshell-test-evil.xiaochengxu.dev/>
@@ -10,6 +10,15 @@ XShell 桌面端的验收夹具：一个装进壳里、逐项点按钮的 PWA。
 
 > 它**不在应用中心上架**：`www.xiaochengxu.dev/#apps` 只列面向用户的产品，验收夹具走文档入口
 > （原因见 `AGENTS.md` 与私有仓 `ops/decisions/0003-test-bench-not-in-app-catalog.md`）。
+
+## 一页控制台
+
+`site/index.html` 是唯一入口，按能力域分栏（概览 / 文件 / 媒体 / 窗口与事件 / 网络与下载 /
+插件 / 安全反例）。每条用例自己声明：调什么、期望什么、缺哪个权限不能跑、是否只在本地可跑、
+要不要人工判定。跑完的状态留在本页，顶栏「复制报告」导出 Markdown。
+
+用例清单只有一份：`site/cases.js`。加/改用例、改期望的错误码，都改那里；
+运行器（`site/probe.js`）只负责门禁、断言、状态和报告。以前的 `v02/v03/v05.html` 只剩重定向。
 
 ## 为什么是独立仓库
 
@@ -25,8 +34,11 @@ XShell 桌面端的验收夹具：一个装进壳里、逐项点按钮的 PWA。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1   # http://127.0.0.1:8789/
-python tools/serve-dl.py 8788                                          # v0.3 /dl/* 反例
+python tools/serve-dl.py 8788                                          # /dl/* 反例
 ```
+
+控制台里标「仅本地」的用例只在 `http://127.0.0.1:8788/` 下可跑（页面与 `/dl/*` 同源）；
+线上打开时它们会显示「跳过」并写明原因，不会被当成通过。
 
 ## PWA / 静态 / 缓存
 

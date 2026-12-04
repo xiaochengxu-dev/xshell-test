@@ -1,7 +1,7 @@
 # AGENTS.md · XShell 测试台（xshell-test）
 
 > 打开本仓先读这一页。**公开仓库**：`git push main` = 发布到 <https://xshell-test.xiaochengxu.dev/>。
-> 它是 XShell 的**验收夹具**，不是产品：装进壳里点按钮，验证桥能力、权限门禁和反例。
+> 它是 XShell 的**验收夹具**，不是产品：装进壳里逐项跑，验证桥能力、权限门禁和反例。
 
 ## 提交前跑什么
 
@@ -9,24 +9,26 @@
 python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没有 node）
 ```
 
-它检查：必需页面、manifest 同源 / 权限白名单、SW 的 VERSION 占位、零外链、
-跨源反例主机名还在、没有旧夹具（`test-pwa` / `127.0.0.1:8787`）残留。
+它检查：必需页面 + 控制台四件套、旧入口只剩重定向、manifest 同源 / 权限白名单、SW 的 VERSION 占位与
+预缓存、零外链、跨源反例主机名还在、没有旧夹具（`test-pwa` / `127.0.0.1:8787`）残留。
 
 ## 这里有什么
 
 | 路径 | 作用 |
 |---|---|
 | `site/` | **唯一被部署的目录**；流水线只 rsync 它 |
-| `site/index.html` | v0.1 基础探针（sys / fs / 通知 / 反例） |
-| `site/v02.html`、`site/v02-overlay.html` | v0.2 探针（外部目录 / 定点读 / 媒体协议 / 浮层 / 快捷键） |
-| `site/v03.html` | v0.3 下载探针；`/dl/*` 反例需本地 `tools/serve-dl.py`，线上只能看 |
-| `site/v05.html` | v0.5 插件（本机进程）探针（`svc.list` / 声明式 `install`/`start` 的拒绝语义；完整链路在网盘 + verification §16） |
+| `site/index.html` | **唯一入口**：验收控制台（概览 + 6 个能力域 + 逐条状态 + 报告） |
+| `site/cases.js` | **用例清单（唯一事实源）**：调什么、期望什么、缺哪个权限、是否仅本地、要不要人工判定 |
+| `site/probe.js` | 运行器：环境门禁 / 错误码断言 / 结果持久化 / Markdown 报告 / `#域` 路由 |
+| `site/probe.css` | 控制台样式（只此一份；不要再给某个页面带一套 CSS） |
+| `site/v02-overlay.html` | 歌词浮层页（仍在使用；由「窗口与事件」域的用例创建） |
+| `site/v02.html`、`site/v03.html`、`site/v05.html` | **旧入口，只剩 meta refresh** 到对应域；不要再往里加内容（门禁会抓） |
 | `site/evil.html`、`site/frame-probe.html` | 反例页：在**另一个 origin** 验证跨源导航与 iframe 隔离 |
 | `site/app.js` | SW 注册 + build-id 自动换代（读 `build.json`，不一致就 `?v=<build>` 换代） |
 | `site/sw.js` | cache-first；`VERSION` 由流水线注入；`build.json` 永远走网络 |
 | `site/icon-*.png`、`icon.svg` | 官方 `>_` 图标（192 / 256 / 512 / maskable-512 / SVG） |
 | `tools/serve.ps1` | 本地预览 `http://127.0.0.1:8789/`（只用于改页面时看一眼） |
-| `tools/serve-dl.py` | v0.3 下载测试服务，`/dl/*` 造畸形响应；**只在本机跑，不部署** |
+| `tools/serve-dl.py` | 下载测试服务，`/dl/*` 造畸形响应；**只在本机跑，不部署** |
 | `tools/check.py` | 门禁（见上） |
 
 线上用**两个一级子域**指向同一份产物：
@@ -34,23 +36,33 @@ python tools/check.py     # 本地和流水线跑的是同一条（mf01 上没�
 - `xshell-test.xiaochengxu.dev`（注册 origin）
 - `xshell-test-evil.xiaochengxu.dev`（反例 origin）
 
-跨源是测试语义的一部分，不是笔误；两个名字写在 `site/index.html` 的 `OTHER_HOSTS` 里。
+跨源是测试语义的一部分，不是笔误；两个名字写在 `site/cases.js` 的 `otherHost()` 里。
 
 ## 验收怎么跑
 
 1. 本地预览：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/serve.ps1`
 2. 真壳验收：XShell 面板 → 安装应用 → `https://xshell-test.xiaochengxu.dev/` →
-   批准 manifest 里的权限 → 逐项点按钮。逐条预期见 XShell 仓的
-   [`docs/verification.md`](https://github.com/xiaochengxu-dev/XShell/blob/main/docs/verification.md)。
-3. v0.3 下载反例：`python tools/serve-dl.py 8788`，从 `http://127.0.0.1:8788/` 安装后再点。
+   批准 manifest 里的权限 → 侧栏选能力域 →「跑本域」或逐条跑。标了「人工判定」的用例跑完点
+   「通过 / 失败」；「单独跑」的用例（弹系统框 / 80MB / 等按键）不会被整域带走。
+   最后点顶栏「复制报告」，贴进 XShell 仓
+   [`docs/verification.md`](https://github.com/xiaochengxu-dev/XShell/blob/main/docs/verification.md) 的验收记录。
+3. 下载反例：`python tools/serve-dl.py 8788`，从 `http://127.0.0.1:8788/` 安装后再跑「网络与下载」。
+   线上没有 `/dl/*`，控制台会把这组用例标成「跳过」并写明原因。
 
 ## 坑
 
 - **公开站点，别放任何凭据**；页面只调壳的公开能力，不需要登录。
 - **不要让端口进身份**：线上没有端口。本地预览的 8789 只是预览，换端口就是另一个 app
   （`app_id = hash(origin + manifest.id)`），要重新安装、重批权限。
-- **改了 `site/` 里的页面就同时改 `sw.js` 的 VERSION**（或靠流水线注入）——SW 是 cache-first，
-  不换缓存名时已安装的测试台会一直吃旧页。
+- **用例只在 `cases.js` 里加**：期望失败的错误码写在断言里（`ctx.expectReject`），不要只写在按钮文案；
+  需要眼睛看的标 `manual:true`，需要弹系统框 / 大文件 / 等事件的标 `solo:true`。
+- **结果只在 sessionStorage**（key 含 build + origin）：页面重新发布后自动清空，刷新不丢。这是有意的，
+  别改成跨版本 localStorage——旧结果比没结果更误导。
+- **判「跳过」不是通过**：缺 `/dl/*`、缺权限、没连壳都会标成跳过/缺前置并在报告里写明原因；
+  不要为了让报告好看把它们算成通过。
+- **改 `site/` 里的页面就同时改 `sw.js` 的 VERSION**（或靠流水线注入）——SW 是 cache-first，
+  不换缓存名时已安装的测试台会一直吃旧页。控制台新增的 `cases.js` / `probe.js` / `probe.css`
+  必须在 `sw.js` 的 `ASSETS` 里（check.py 会抓）。
 - **反例页不是恶意页面**：`evil.html` 只有「用当前 token 调桥、预期 EPERM」这一件事；
   它被公开是为了让跨源测试自洽，别在里面加别的。
 - `build-id` 由流水线注入（`build.json` + `meta[name=build-id]` + `sw.js` 的 VERSION），

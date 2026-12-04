@@ -7,5 +7,5 @@ $site = Join-Path (Split-Path -Parent $here) 'site'
 Write-Host "Serving $site" -ForegroundColor Cyan
 Write-Host "  预览入口: http://127.0.0.1:$Port/" -ForegroundColor Green
 Write-Host "  跨源反例: http://localhost:$Port/evil.html" -ForegroundColor Yellow
-Write-Host "（Ctrl+C 退出；v0.3 下载探针另跑：python tools/serve-dl.py 8788）"
+Write-Host "（Ctrl+C 退出；下载反例另跑：python tools/serve-dl.py 8788）"
 python -m http.server $Port --bind 127.0.0.1 --directory $site

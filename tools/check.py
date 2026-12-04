@@ -34,9 +34,12 @@ ALLOWED_PERMS = {
 
 REQUIRED = [
     "index.html",
+    "app.js",
+    "cases.js",
+    "probe.js",
+    "probe.css",
     "manifest.webmanifest",
     "sw.js",
-    "app.js",
     "icon.svg",
     "icon-192.png",
     "icon-256.png",
@@ -50,6 +53,9 @@ REQUIRED = [
     "v05.html",
     "404.html",
 ]
+
+# 旧入口只保留重定向，防止第二套探针重新长出来。
+LEGACY_REDIRECTS = ["v02.html", "v03.html", "v05.html"]
 
 problems: list[str] = []
 checks = 0
@@ -130,16 +136,44 @@ def main() -> int:
         else:
             ok("sw.js 有 VERSION 占位，且 build.json 绕过缓存")
 
-    # 3b. 所有页面都要加载 app.js（SW 注册 + build-id 自动换代只在一处）
-    no_app = [
-        f.name
-        for f in SITE.glob("*.html")
-        if 'src="./app.js"' not in f.read_text(encoding="utf-8")
-    ]
+    # 3b. 除旧入口重定向页外，所有页面都要加载 app.js（SW 注册 + build-id 自动换代只在一处）
+    def is_legacy_redirect(path: Path) -> bool:
+        return "data-legacy-redirect" in path.read_text(encoding="utf-8")
+
+    console_pages = [f for f in SITE.glob("*.html") if not is_legacy_redirect(f)]
+    no_app = [f.name for f in console_pages if 'src="./app.js"' not in f.read_text(encoding="utf-8")]
     if no_app:
         bad(f"这些页面没引 app.js（不会自动刷新）：{', '.join(no_app)}")
     else:
-        ok("全部页面都加载 app.js")
+        ok("全部页面都加载 app.js（旧入口重定向页除外）")
+
+    # 3b-1. 旧入口只能是重定向：不能藏第二套页面/脚本，否则又分叉了。
+    for name in LEGACY_REDIRECTS:
+        p = SITE / name
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8")
+        if "http-equiv=\"refresh\"" not in text or "<script" in text:
+            bad(f"site/{name} 应只是重定向页（meta refresh，不含 <script>），现在不是")
+
+    # 3b-2. 控制台入口必须同时引样式和两个脚本，且 SW 预缓存它们（否则离线/换代时缺件）。
+    if (SITE / "index.html").is_file():
+        index_text = (SITE / "index.html").read_text(encoding="utf-8")
+        missing_refs = [
+            f for f in ("probe.css", "cases.js", "probe.js")
+            if f'./{f}"' not in index_text
+        ]
+        if missing_refs:
+            bad(f"index.html 没有引用：{', '.join(missing_refs)}")
+        sw_text = (SITE / "sw.js").read_text(encoding="utf-8")
+        uncovered = [
+            f for f in ("probe.css", "cases.js", "probe.js")
+            if f"'./{f}'" not in sw_text
+        ]
+        if uncovered:
+            bad(f"sw.js 没有预缓存：{', '.join(uncovered)}（离线打开会缺文件）")
+        else:
+            ok("控制台入口引用了 probe.css / cases.js / probe.js，且被 SW 预缓存")
 
     # 3c. 自动换代的两个前提：页面有 meta build-id，app.js 读 build.json
     app = (SITE / "app.js").read_text(encoding="utf-8")
@@ -156,13 +190,17 @@ def main() -> int:
             bad(f"{f.name} 引用了外部资源：{', '.join(hits)}（本项目零外链）")
     ok("页面没有外部资源引用")
 
-    # 5. 跨源反例的两个主机名必须写死在页面里（否则测试静默变成同源）
-    index = (SITE / "index.html").read_text(encoding="utf-8")
-    for host in (MAIN_HOST, EVIL_HOST):
-        if host not in index:
-            bad(f"index.html 里没有 {host}：跨源反例会退化成同源，等于没测")
-    if MAIN_HOST in index and EVIL_HOST in index:
-        ok("跨源反例主机名已显式登记")
+    # 5. 跨源反例的两个主机名必须写死（否则测试静默变成同源）
+    cases_js = SITE / "cases.js"
+    if cases_js.is_file():
+        cases_text = cases_js.read_text(encoding="utf-8")
+        for host in (MAIN_HOST, EVIL_HOST):
+            if host not in cases_text:
+                bad(f"cases.js 里没有 {host}：跨源反例会退化成同源，等于没测")
+        if MAIN_HOST in cases_text and EVIL_HOST in cases_text:
+            ok("跨源反例主机名已显式登记（cases.js）")
+    else:
+        bad("site/cases.js 缺失（用例清单）")
 
     # 6. 漂移痕迹：旧的本地夹具路径 / 旧端口不许回来
     for f in sorted(SITE.glob("*")):
