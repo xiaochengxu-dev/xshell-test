@@ -29,7 +29,7 @@
 <div id="lyric">等待主窗口推送歌词…</div>
 <div id="meta">浮层探针 · 拖动窗口可记住位置</div>
 <div class="row">
-  <button id="btnLock">锁定穿透</button>
+  <button id="btnLock">锁定穿透（20s 后自动恢复）</button>
   <button id="btnClose">关闭</button>
 </div>
 <script>
@@ -56,9 +56,30 @@
     // 浮层自己的 window_id 由主窗创建时决定（overlay:<name>）；这里固定用 name。
     return 'overlay:lyric';
   }
+
+  // 穿透态下这个页面的按钮一个都点不到。夹具不能把操作者锁死，所以锁定后
+  // 自己倒计时收回；壳侧的 Ctrl+Alt+L / 托盘「收回浮层穿透」/ 面板仍然有效，
+  // 那三条是**产品**的逃生舱，这里是夹具的自保（两件事不要混）。
+  var LOCK_MS = 20000;
+  var timer = null;
+  function unlock() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    shell.call('win.set', { window_id: selfId(), opts: { click_through: false } })
+      .then(function () { meta.textContent = '已恢复可点击（可以点「关闭」了）'; })
+      .catch(function (e) { meta.textContent = '收回失败 ' + (e.code || '') + ' ' + (e.message || ''); });
+  }
   document.getElementById('btnLock').onclick = function () {
+    var deadline = Date.now() + LOCK_MS;
     shell.call('win.set', { window_id: selfId(), opts: { click_through: true } })
-      .then(function () { meta.textContent = '已锁定穿透：用 Ctrl+Alt+L 或壳面板收回'; })
+      .then(function () {
+        function tick() {
+          var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          if (left <= 0) { unlock(); return; }
+          meta.textContent = '已锁定穿透（' + left + 's 后自动恢复）：点别处验证点击落到下层；Ctrl+Alt+L / 托盘 / 面板也能收回';
+          timer = setTimeout(tick, 250);
+        }
+        tick();
+      })
       .catch(function (e) { meta.textContent = '失败 ' + (e.code || '') + ' ' + (e.message || ''); });
   };
   document.getElementById('btnClose').onclick = function () {

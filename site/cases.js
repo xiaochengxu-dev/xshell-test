@@ -408,11 +408,31 @@
     {
       id: 'win.clickthrough', domain: 'win', since: '0.2', title: '浮层切为点击穿透', manual: true,
       api: 'win.set', cap: 'win.set', needsPerm: 'win.overlay',
-      expect: '鼠标点击穿过浮层落到下层窗口；Ctrl+Alt+L 或面板可收回',
+      expect: '鼠标点击穿过浮层落到下层窗口；浮层页 20s 后自己收回（产品入口是 Ctrl+Alt+L / 托盘 / 面板）',
       run(ctx) {
         if (!ctx.state.overlay) throw fail('ENOENT', '先创建浮层');
         return ctx.call('win.set', { window_id: ctx.state.overlay, opts: { click_through: true } })
-          .then((r) => ctx.log(short(r, 200)));
+          .then((r) => {
+            ctx.log(short(r, 200));
+            ctx.hint('现在点浮层所在的位置：点击应落到下层窗口。收回 = 等 20s / Ctrl+Alt+L / 托盘「收回浮层穿透」/ 面板「切换穿透」');
+          });
+      }
+    },
+    {
+      id: 'win.clickthrough.back', domain: 'win', since: '0.2', title: '收回穿透（恢复可点击）',
+      api: 'win.set', cap: 'win.set', needsPerm: 'win.overlay',
+      expect: 'win.list 里该浮层 click_through=false（穿透态下应用从主窗也能收回）',
+      run(ctx) {
+        if (!ctx.state.overlay) throw fail('ENOENT', '先创建浮层');
+        const overlay = ctx.state.overlay;
+        return ctx.call('win.set', { window_id: overlay, opts: { click_through: false } })
+          .then(() => ctx.call('win.list'))
+          .then((r) => {
+            const hit = (Array.isArray(r) ? r : []).filter((w) => w.window_id === overlay)[0];
+            if (!hit) throw fail('ENOENT', 'win.list 里没有 ' + overlay);
+            ctx.log('click_through=' + hit.click_through);
+            if (hit.click_through) throw fail('EIO', '收回后仍是穿透态');
+          });
       }
     },
     {
